@@ -1,0 +1,11 @@
+{
+    "welcome": "Welcome",
+    "menu": {
+        "login": "Login",
+        "register": "Register"
+    },
+    "lang": {
+        "fa": "فارسی",
+        "en": "English"
+    }
+}

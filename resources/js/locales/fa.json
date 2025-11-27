@@ -1,0 +1,11 @@
+{
+    "welcome": "خوش آمدید",
+    "menu": {
+        "login": "ورود",
+        "register": "عضویت"
+    },
+    "lang": {
+        "fa": "فارسی",
+        "en": "English"
+    }
+}

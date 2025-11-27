@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="300" height="100" viewBox="0 0 300 100" xmlns="http://www.w3.org/2000/svg">
+  <!-- Icon: Geometric checkmark in a grid-like open square -->
+  <g transform="translate(20,50)">
+    <!-- Open square (grid frame) -->
+    <path d="M0,0 H40 V40 H0 Z M5,5 H35 V35 H5 Z" fill="none" stroke="#000000" stroke-width="4"/>
+    <!-- Checkmark (efficiency & smart planning) -->
+    <path d="M10,20 L18,28 L30,12" fill="none" stroke="#000000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  
+  <!-- Wordmark: Givapp in modern sans-serif (Inter-style approximation) -->
+  <text x="80" y="65" font-family="Arial, Helvetica, sans-serif" font-weight="600" font-size="48" fill="#000000">Givapp</text>
+</svg>
