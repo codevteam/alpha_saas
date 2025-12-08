@@ -4,6 +4,10 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
+        {{-- PWA --}}
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#0d6efd" />
+
         {{-- Inline script to detect system dark mode preference and apply it immediately --}}
         <script>
             (function() {
