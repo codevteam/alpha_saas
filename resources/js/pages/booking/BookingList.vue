@@ -341,6 +341,42 @@ async function deleteEvent() {
     }
 }
 
+const sidebarNavItems = [
+    'اصلاح',
+    'آرایش',
+    'گریم',
+    'رنگ و مش'
+]
+
+const showMenu = ref(false)
+
+function toggleMenu(e: Event) {
+    e.stopPropagation()
+    showMenu.value = !showMenu.value
+}
+
+// فقط وظیفه‌اش: اگر آیتم واقعاً کشیده شد → منو بسته شود
+function onItemDragStart(e: PointerEvent) {
+    let moved = false
+    const startX = e.clientX
+    const startY = e.clientY
+
+    const move = (ev: PointerEvent) => {
+        if (Math.abs(ev.clientX - startX) > 8 || Math.abs(ev.clientY - startY) > 8) {
+            moved = true
+            showMenu.value = false
+        }
+    }
+
+    const up = () => {
+        window.removeEventListener('pointermove', move)
+        window.removeEventListener('pointerup', up)
+    }
+
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+}
+
 watch(
     () => [
         selectedEvent.date,
@@ -519,6 +555,55 @@ watch(
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            <div
+                id="external-events"
+                class="fixed bottom-10 right-4 z-[200] flex flex-col gap-2 select-none"
+                v-show="showMenu"
+                @mousedown.stop
+            >
+                <button
+                    v-for="(srv, i) in sidebarNavItems"
+                    :key="i"
+                    class="fc-event p-3 rounded-lg w-60 text-right cursor-move bg-white dark:bg-neutral-800 shadow text-black dark:text-white"
+                    @pointerdown="onItemDragStart"
+                    :data-event='JSON.stringify({ title: srv })'
+                >
+                {{ srv }}
+                </button>
+            </div>
+
+            <!-- FAB button -->
+            <button
+                class="fixed bottom-4 right-4 w-14 h-14 rounded-full bg-blue-600 text-white text-3xl shadow-lg flex items-center justify-center z-[100]"
+                @click.stop="toggleMenu"
+                @mousedown.stop
+            >
+                +
+            </button>
+
+            <!-- Menu -->
+<!--            <transition name="fade">
+                <div
+                    v-if="showMenu"
+                    id="external-events"
+                    class="fixed bottom-20 right-4 z-[200] flex flex-col gap-2 select-none"
+                    @mousedown.stop
+                >
+                <button
+                    v-for="(srv, i) in sidebarNavItems"
+                    :key="i"
+                    class="fc-event p-3 rounded-lg w-44 text-right cursor-move
+                   bg-white dark:bg-neutral-800 shadow
+                   text-black dark:text-white"
+                    @pointerdown="onItemDragStart"
+                    :data-event='JSON.stringify({ title: srv })'
+                >
+                    {{ srv }}
+                </button>
+                </div>
+            </transition>-->
+
         </BookingLayout>
     </AppLayout>
 </template>

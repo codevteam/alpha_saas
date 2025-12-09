@@ -47,7 +47,7 @@ const currentPath = typeof window !== undefined ? window.location.pathname : '';
                 </nav>
             </aside>-->
 
-            <Separator class="my-6 lg:hidden" />
+<!--            <Separator class="my-6 lg:hidden" />-->
 
             <div class="flex w-full">
                 <section class="w-full space-y-12">

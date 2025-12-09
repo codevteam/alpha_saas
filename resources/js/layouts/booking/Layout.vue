@@ -15,12 +15,12 @@ import {
         href: index(),
     },
 ];*/
-const sidebarNavItems: string[] = [
+/*const sidebarNavItems: string[] = [
     'اصلاح',
     'آرایش',
     'گریم',
     'رنگ و مش'
-];
+];*/
 
 /*const currentPath = typeof window !== undefined ? window.location.pathname : '';*/
 </script>
@@ -28,7 +28,7 @@ const sidebarNavItems: string[] = [
 <template>
     <div class="px-4 py-6">
         <div class="flex flex-col lg:flex-row lg:space-x-12">
-            <aside class="w-full max-w-xl lg:w-48">
+<!--            <aside class="w-full max-w-xl lg:w-48">
                 <div
                     id="external-events"
                     class="flex flex-col space-y-1 space-x-0"
@@ -42,11 +42,11 @@ const sidebarNavItems: string[] = [
                         {{ srv }}
                     </Button>
                 </div>
-            </aside>
+            </aside>-->
 
-            <Separator class="my-6 lg:hidden" />
+<!--            <Separator class="my-6 lg:hidden" />-->
 
-            <div class="flex-1 w-full">
+            <div class="flex w-full">
                 <section class="w-full space-y-12">
                     <slot />
                 </section>
