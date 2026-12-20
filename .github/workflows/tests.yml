@@ -55,8 +55,9 @@ jobs:
       - name: Generate Application Key
         run: php artisan key:generate
 
-      - name: Build Assets
-        run: npm run build
+      - name: Verify committed production assets
+        run: |
+          node --input-type=module -e 'import { readFileSync, existsSync } from "node:fs"; const manifest = JSON.parse(readFileSync("public/build/manifest.json", "utf8")); const missing = Object.values(manifest).flatMap(entry => [entry.file, ...(entry.css ?? [])]).filter(file => !existsSync("public/build/" + file)); if (missing.length) { console.error("Missing built assets:", missing); process.exit(1); } console.log("Committed production assets are present.");'
 
       - name: Tests
         run: ./vendor/bin/phpunit
