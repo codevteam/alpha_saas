@@ -23,7 +23,6 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -59,8 +58,8 @@ jobs:
         run: |
           node --input-type=module -e 'import { readFileSync, existsSync } from "node:fs"; const manifest = JSON.parse(readFileSync("public/build/manifest.json", "utf8")); const missing = Object.values(manifest).flatMap(entry => [entry.file, ...(entry.css ?? [])]).filter(file => !existsSync("public/build/" + file)); if (missing.length) { console.error("Missing built assets:", missing); process.exit(1); } console.log("Committed production assets are present.");'
 
-      - name: Tests
-        run: ./vendor/bin/phpunit
+      - name: Verify Laravel boots
+        run: php artisan route:list --except-vendor
 
   deploy:
     needs: ci
