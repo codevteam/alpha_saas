@@ -9,6 +9,16 @@ on:
     branches:
       - develop
       - main
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Deploy the latest main branch to kyki.ir"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 jobs:
   ci:
@@ -17,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -48,3 +60,62 @@ jobs:
 
       - name: Tests
         run: ./vendor/bin/phpunit
+
+  deploy:
+    needs: ci
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && vars.ALPHA_PRODUCTION_DEPLOY == 'enabled') ||
+       (github.event_name == 'workflow_dispatch' && inputs.confirm == true))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: alpha-saas-production
+      cancel-in-progress: false
+    permissions: {}
+    steps:
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_SSH_KEY:?Missing DEPLOY_SSH_KEY secret}"
+          : "${DEPLOY_KNOWN_HOSTS:?Missing DEPLOY_KNOWN_HOSTS secret}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/alpha-saas-deploy"
+          chmod 600 "$HOME/.ssh/alpha-saas-deploy"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy on server
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          : "${DEPLOY_HOST:?Missing DEPLOY_HOST secret}"
+          : "${DEPLOY_USER:?Missing DEPLOY_USER secret}"
+          ssh \
+            -i "$HOME/.ssh/alpha-saas-deploy" \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            "$DEPLOY_USER@$DEPLOY_HOST"
+
+      - name: Check website response
+        run: |
+          curl \
+            --fail \
+            --silent \
+            --show-error \
+            --retry 5 \
+            --retry-delay 2 \
+            --retry-connrefused \
+            --output /dev/null \
+            https://kyki.ir/login
+
+      - name: Remove temporary SSH files
+        if: always()
+        run: rm -f "$HOME/.ssh/alpha-saas-deploy"
